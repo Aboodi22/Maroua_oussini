@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block body %}
+<main class="contactpage">
+  <section class="panel panel--sage contact__wrap">
+    <p class="kicker">{{ t.thanks_kicker }}</p>
+    <h1 class="mega">{{ t.thanks_title }}<br>{{ visitor }}.</h1>
+    <p class="statement">{{ t.thanks_text }}</p>
+    <a class="btn" href="{{ url_for('home') }}">{{ t.back }}</a>
+  </section>
+</main>
+{% endblock %}

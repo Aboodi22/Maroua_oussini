@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block body %}
+<main class="contactpage">
+  <section class="panel contact__wrap">
+    <div class="contact__grid">
+      <div>
+        <p class="kicker">{{ t.nav_contact }}</p>
+        <h1 class="mega">{{ t.contact_page_title }}</h1>
+        <ul class="direct">
+          <li><span>{{ t.label_email }}</span><a href="mailto:{{ artist.email }}">{{ artist.email }}</a></li>
+          <li><span>WhatsApp</span><a href="{{ artist.whatsapp }}" target="_blank" rel="noopener">{{ artist.phone }}</a></li>
+          <li><span>✿</span>{{ t.based }}</li>
+        </ul>
+      </div>
+
+      <form class="form" method="post" action="{{ url_for('contact') }}">
+        <label>{{ t.label_name }}
+          <input type="text" name="name" required autocomplete="name">
+        </label>
+        <label>{{ t.label_email }}
+          <input type="email" name="email" required autocomplete="email">
+        </label>
+        <label>{{ t.label_subject }}
+          <select name="subject">
+            {% for s in t.subjects %}<option>{{ s }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>{{ t.label_message }}
+          <textarea name="message" rows="6" required></textarea>
+        </label>
+        <button class="btn" type="submit">{{ t.send }} →</button>
+      </form>
+    </div>
+  </section>
+</main>
+{% endblock %}

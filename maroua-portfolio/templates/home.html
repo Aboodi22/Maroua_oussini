@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block body %}
+<main class="stack">
+
+  <section class="panel hero" id="top">
+    <img class="hero__roses" src="{{ url_for('static', filename='img/art/01.jpg') }}" alt="">
+    <div class="hero__text">
+      <p class="kicker">{{ t.hero_tag }}</p>
+      <h1 class="mega"><span class="line">{{ artist.first }}</span><br><span class="line line--2">Oussini</span></h1>
+      <p class="hero__sub">{{ t.hero_sub }}</p>
+    </div>
+    <a class="scrollhint" href="#oeuvres">{{ t.scroll }} ↓</a>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+      {% for _ in range(2) %}<span>{% for w in t.ticker %}{{ w }} <i>✿</i> {% endfor %}{% for w in t.ticker %}{{ w }} <i>✿</i> {% endfor %}</span>{% endfor %}
+    </div>
+  </div>
+
+  <section class="hscroll" id="oeuvres">
+    <div class="hscroll__sticky">
+      <div class="hscroll__head">
+        <h2>{{ t.works_title }}</h2>
+        <p>{{ t.works_hint }}</p>
+      </div>
+      <div class="hscroll__track" id="track">
+        {% for w in works %}
+        <figure class="card" data-title="{{ w.title }}" data-tag="{{ w.tag }}">
+          <img src="{{ url_for('static', filename='img/art/' ~ w.file) }}" alt="{{ w.title }}">
+          <figcaption><b>{{ w.n }}</b><span>{{ w.title }}</span><em>{{ w.tag }}</em></figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="panel panel--rose about" id="apropos">
+    <div class="about__grid">
+      <div class="about__photo">
+        <img src="{{ url_for('static', filename='img/portrait.jpg') }}" alt="{{ artist.name }}">
+      </div>
+      <div class="about__text">
+        <p class="kicker">{{ t.about_kicker }}</p>
+        <p class="statement reveal-words">{{ t.about_text }}</p>
+        <p class="about__loc">✿ {{ t.based }}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel panel--sage cta" id="contact">
+    <p class="kicker">{{ t.contact_kicker }}</p>
+    <a class="mega cta__link" href="{{ url_for('contact') }}">{{ t.contact_big }}</a>
+    <div class="cta__row">
+      <a class="btn" href="{{ url_for('contact') }}">{{ t.contact_cta }}</a>
+      <a class="btn btn--ghost" href="mailto:{{ artist.email }}">{{ artist.email }}</a>
+      <a class="btn btn--ghost" href="{{ artist.whatsapp }}" target="_blank" rel="noopener">WhatsApp {{ artist.phone }}</a>
+    </div>
+  </section>
+
+</main>
+{% endblock %}

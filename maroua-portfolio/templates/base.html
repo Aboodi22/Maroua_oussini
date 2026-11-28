@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="{{ t.lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }}</title>
+  <meta name="description" content="{{ artist.name }} — {{ t.hero_tag }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+
+  <header class="nav">
+    <a class="nav__logo" href="{{ url_for('home') }}">{{ artist.name }}</a>
+    <nav class="nav__links">
+      <a href="{{ url_for('home') }}#oeuvres">{{ t.nav_works }}</a>
+      <a href="{{ url_for('home') }}#apropos">{{ t.nav_about }}</a>
+      <a class="nav__cta" href="{{ url_for('contact') }}">{{ t.nav_contact }}</a>
+      <a class="nav__lang" href="?lang={{ t.other_lang }}">{{ t.other_lang|upper }}</a>
+    </nav>
+  </header>
+
+  {% block body %}{% endblock %}
+
+  <footer class="footer">
+    <span>© {{ year }} {{ artist.name }}</span>
+    <a href="mailto:{{ artist.email }}">{{ artist.email }}</a>
+    <a href="{{ artist.whatsapp }}" target="_blank" rel="noopener">{{ artist.phone }}</a>
+  </footer>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox__close" id="lbClose" aria-label="{{ t.close }}">×</button>
+    <img id="lbImg" alt="">
+    <p id="lbCap"></p>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
