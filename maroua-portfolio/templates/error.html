@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<main class="contactpage">
+  <section class="panel panel--rose contact__wrap">
+    <p class="kicker">{{ t.error_kicker }}</p>
+    <h1 class="mega">{{ t.error_title }}</h1>
+    <p class="statement">{{ t.error_text }}</p>
+    <div class="cta__row">
+      <a class="btn" href="mailto:{{ artist.email }}">{{ artist.email }}</a>
+      <a class="btn btn--ghost" href="{{ artist.whatsapp }}" target="_blank" rel="noopener">WhatsApp {{ artist.phone }}</a>
+    </div>
+  </section>
+</main>
+{% endblock %}

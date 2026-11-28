@@ -1,3 +1,6 @@
+import json
+import os
+import urllib.request
 from datetime import datetime
 from pathlib import Path
 
@@ -5,6 +8,20 @@ from flask import Flask, render_template, request, g
 
 app = Flask(__name__)
 BASE_DIR = Path(__file__).parent
+
+
+def load_env():
+    """Lit le fichier .env en local (sur Vercel, on utilise les variables d'environnement)."""
+    env = BASE_DIR / ".env"
+    if env.exists():
+        for line in env.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+load_env()
 
 # ───────────── Infos de l'artiste ─────────────
 ARTIST = {
@@ -80,6 +97,9 @@ TEXTS = {
         "thanks_text": "Je te réponds très vite.",
         "back": "← Retour au portfolio",
         "close": "Fermer",
+        "error_kicker": "Oups",
+        "error_title": "Message non envoyé",
+        "error_text": "Un problème est survenu. Écris-moi directement par email ou WhatsApp.",
     },
     "en": {
         "lang": "en",
@@ -117,6 +137,9 @@ TEXTS = {
         "thanks_text": "I’ll get back to you very soon.",
         "back": "← Back to portfolio",
         "close": "Close",
+        "error_kicker": "Oops",
+        "error_title": "Message not sent",
+        "error_text": "Something went wrong. Please write to me directly by email or WhatsApp.",
     },
 }
 
@@ -155,6 +178,46 @@ def home():
     return render_template("home.html", page_title=ARTIST["name"])
 
 
+def send_email(name, email, subject, message):
+    """Envoie le message à l'artiste via Resend. Retourne True si l'envoi a réussi."""
+    api_key = os.environ.get("RESEND_API_KEY")
+    if not api_key:
+        return False
+    payload = {
+        "from": os.environ.get("CONTACT_FROM", "Portfolio <onboarding@resend.dev>"),
+        "to": [os.environ.get("CONTACT_TO", ARTIST["email"])],
+        "reply_to": email,
+        "subject": f"[Portfolio] {subject} — {name}",
+        "text": f"De : {name} <{email}>\nSujet : {subject}\n\n{message}",
+    }
+    req = urllib.request.Request(
+        "https://api.resend.com/emails",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "User-Agent": "maroua-portfolio/1.0",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return 200 <= resp.status < 300
+    except Exception as exc:  # on log l'erreur mais on ne plante pas le site
+        print("Resend error:", exc)
+        return False
+
+
+def save_to_file(name, email, subject, message):
+    """Copie de secours locale (ne fonctionne pas sur Vercel : disque en lecture seule)."""
+    try:
+        with open(BASE_DIR / "messages.txt", "a", encoding="utf-8") as f:
+            f.write(f"--- {datetime.now():%Y-%m-%d %H:%M}\nDe: {name} <{email}>\nSujet: {subject}\n{message}\n\n")
+        return True
+    except OSError:
+        return False
+
+
 @app.route("/contact", methods=["GET", "POST"])
 def contact():
     if request.method == "POST":
@@ -162,10 +225,11 @@ def contact():
         email = request.form.get("email", "").strip()[:150]
         subject = request.form.get("subject", "").strip()[:150]
         message = request.form.get("message", "").strip()[:3000]
-        # V1 : enregistrement dans messages.txt (à remplacer par un envoi d'email en V2)
-        with open(BASE_DIR / "messages.txt", "a", encoding="utf-8") as f:
-            f.write(f"--- {datetime.now():%Y-%m-%d %H:%M}\nDe: {name} <{email}>\nSujet: {subject}\n{message}\n\n")
-        return render_template("thanks.html", visitor=name, page_title=ARTIST["name"])
+        sent = send_email(name, email, subject, message)
+        saved = save_to_file(name, email, subject, message)
+        if sent or saved:
+            return render_template("thanks.html", visitor=name, page_title=ARTIST["name"])
+        return render_template("error.html", page_title=ARTIST["name"]), 500
     return render_template("contact.html", page_title=f"Contact — {ARTIST['name']}")
 
 
