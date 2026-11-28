@@ -8,8 +8,9 @@ BASE_DIR = Path(__file__).parent
 
 # ───────────── Infos de l'artiste ─────────────
 ARTIST = {
-    "name": "Maroua Oussini",
     "first": "Maroua",
+    "last": "Ouassini",
+    "name": "Maroua Ouassini",
     "email": "ouassinimaroua@gmail.com",
     "phone": "+212 6 77 33 57 76",
     "phone_link": "+212677335776",

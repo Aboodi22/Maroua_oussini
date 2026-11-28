@@ -6,7 +6,7 @@
     <img class="hero__roses" src="{{ url_for('static', filename='img/art/01.jpg') }}" alt="">
     <div class="hero__text">
       <p class="kicker">{{ t.hero_tag }}</p>
-      <h1 class="mega"><span class="line">{{ artist.first }}</span><br><span class="line line--2">Oussini</span></h1>
+      <h1 class="mega"><span class="line">{{ artist.first }}</span><br><span class="line line--2">{{ artist.last }}</span></h1>
       <p class="hero__sub">{{ t.hero_sub }}</p>
     </div>
     <a class="scrollhint" href="#oeuvres">{{ t.scroll }} ↓</a>
